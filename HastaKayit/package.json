@@ -1,6 +1,6 @@
 {
   "name": "hastakayit",
-  "version": "5.17.0",
+  "version": "5.18.0",
   "description": "Hasta Kayıt — iPhone (iOS) ve Mac (macOS) sürümleri",
   "author": "Hasta Kayıt",
   "private": true,
@@ -27,7 +27,8 @@
     "ios:build": "node scripts/ios-build.mjs",
     "mac:release": "npm run build && node scripts/mac-release.mjs",
     "mac:shortcut": "bash scripts/mac-desktop-shortcut.sh",
-    "guncelle": "node scripts/guncelle.mjs"
+    "guncelle": "node scripts/guncelle.mjs",
+    "mac:guncelle-kisayol": "bash scripts/mac-guncelle-kisayol.sh"
   },
   "dependencies": {
     "@aparajita/capacitor-biometric-auth": "^10.0.0",

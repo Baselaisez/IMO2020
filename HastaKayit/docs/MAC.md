@@ -12,6 +12,27 @@ npm install
 npm run mac
 ```
 
+## Güncelleme — Masaüstünden çift tıkla (en kolay yol)
+
+Bir kez kurun:
+
+```bash
+cd HastaKayit
+npm run mac:guncelle-kisayol
+```
+
+Masaüstüne **Hasta Kayit Guncelle.command** adlı bir dosya koyar. Bundan sonra
+güncellemek ve uygulamayı açmak için o dosyaya **çift tıklamak** yeterli;
+Terminal'e bir daha komut yazılmaz.
+
+Dosya sürümden bağımsız çalışır: makinede `npm run guncelle` komutu yoksa (eski
+bir sürümde kalınmışsa) önce bir kerelik `git pull` yapar, sonra normal akışa
+geçer. Bir adım tutmazsa pencere **kapanmaz** — hata ekranda kalır ki
+fotoğrafını gönderebilesiniz.
+
+> Bu dosya projenin tam yolunu içine gömer. Proje klasörünü taşırsanız
+> `npm run mac:guncelle-kisayol` komutunu bir kez daha çalıştırıp yenileyin.
+
 ## Güncelleme — tek komut
 
 ```bash
