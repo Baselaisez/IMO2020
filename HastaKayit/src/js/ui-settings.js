@@ -719,7 +719,7 @@ export async function handleImportFile(file) {
       // the form's date input and repo.js expect.
       openForm(null, { name: p.name, mother_name: p.mother_name, birth_date: p.birth_date, residence: p.residence, phone: p.phone, diagnosis: p.diagnosis });
     } else {
-      banner('PDF formundan veri okunamadı; alanların doldurulduğundan emin olun.', 'error', 0);
+      banner('Bu PDF\'te dolu form alanı bulunamadı. Danışan formu doldurmadan ya da kaydetmeden göndermiş olabilir.', 'error', 0);
     }
     return;
   }

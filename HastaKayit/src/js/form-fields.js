@@ -85,6 +85,27 @@ export function labelToKey(rawLabel) {
 }
 
 /** emptyResult() -> a fresh all-empty parse result in the app's field shape. */
+/**
+ * cleanFieldValue(s) — danışanın yazdığı bir alan değerini temizler.
+ *
+ * GÖRÜNMEZ ÇÖP. Gerçek bir formda tanı alanında dört adet U+FFFC (OBJECT
+ * REPLACEMENT CHARACTER) vardı. Apple cihazlarında yazarken giriyor, ekranda
+ * hiçbir şey göstermiyor, ama hasta kartına kaydedilip aramada ve dışa
+ * aktarımda taşınıyordu. Benzer şekilde sıfır genişlikli ve yön belirten
+ * işaretler de metne sessizce karışır.
+ *
+ * SATIR SONLARI boşluğa dönüşür (collapse): tanı alanı tek satırlık bir
+ * `input`. Burada KORUNSAlardı kart ekranında kaybolur, Excel'de hücreyi
+ * bölerdi — yani "korumak" veriyi daha görünür yapmazdı.
+ *
+ * \s zaten NBSP ve U+FEFF'i kapsar; burada silinenler \s'in KAPSAMADIKLARI.
+ */
+const GORUNMEZ = /[\u0000-\u0008\u000E-\u001F\u007F-\u009F\u200B-\u200F\u2060\uFFF9-\uFFFC]/g;
+
+export function cleanFieldValue(s) {
+  return String(s ?? '').replace(GORUNMEZ, '').replace(/\s+/g, ' ').trim();
+}
+
 export function emptyResult() {
   return {
     name: '', mother_name: '', birth_date: '', residence: '', phone: '', diagnosis: '',

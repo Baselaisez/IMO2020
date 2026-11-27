@@ -14,8 +14,7 @@ import {
 } from 'docx';
 import { unzipSync } from 'fflate';
 import {
-  FORM_FIELDS, labelToKey, emptyResult, normalizeBirthDate,
-} from './form-fields.js';
+  FORM_FIELDS, labelToKey, emptyResult, normalizeBirthDate, cleanFieldValue } from './form-fields.js';
 
 const NOTE = 'Fotoğrafınızı bu alana yapıştırın veya ayrıca gönderin.';
 
@@ -168,7 +167,10 @@ function matchAll(xml, tag) {
 // the DB constrains (repo.js/backup.js demand YYYY-MM-DD), so whatever spelling
 // the client used is normalized here — or dropped, never guessed.
 function assign(out, field, value) {
-  out[field] = field === 'birth_date' ? normalizeBirthDate(value) : value;
+  // Word'den gelen değer de PDF'ten gelen gibi temizlenir: aynı görünmez çöp
+  // (U+FFFC ve arkadaşları) iPhone'da doldurulmuş bir .docx'ten de gelebilir.
+  const v = cleanFieldValue(value);
+  out[field] = field === 'birth_date' ? normalizeBirthDate(v) : v;
 }
 
 /**

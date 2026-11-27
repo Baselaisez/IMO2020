@@ -19,7 +19,8 @@
 
 import { PDFDocument, PDFName, PDFBool, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { emptyResult, normalizeBirthDate } from './form-fields.js';
+import { cleanFieldValue, emptyResult, normalizeBirthDate } from './form-fields.js';
+import { scanFormValues } from './pdf-rescue.js';
 import { PDF_FONT_REGULAR_B64, PDF_FONT_BOLD_B64, fontBytes } from './pdf-font.js';
 
 // App-field mapping: the ASCII AcroForm field name -> the app's patient field.
@@ -34,10 +35,9 @@ const FIELD_MAP = [
   { pdf: 'diagnosis', app: 'diagnosis' },
 ];
 
-// Trim + collapse internal whitespace on a returned field value.
-function cleanValue(s) {
-  return String(s ?? '').replace(/\s+/g, ' ').trim();
-}
+// Tek kaynak: form-fields.cleanFieldValue. Boşluk toplamanın yanı sıra
+// görünmez çöp karakterleri de siler (bkz. oradaki açıklama).
+const cleanValue = cleanFieldValue;
 
 // Punto (POINT). Doktorun danışanları yaşlı ve bu formu basıp elle ya da
 // ekranda dolduruyorlar, bu yüzden hiçbir şey küçük değil. Yerleşim bu
@@ -168,24 +168,33 @@ export async function generateBlankForm() {
  */
 export async function parseForm(bytes) {
   const out = emptyResult();
+
+  // ÖNCE ham tarama. NEDEN: doktorun danışanları formu çoğunlukla macOS
+  // Önizleme'de dolduruyor ve pdf-lib o dosyaların çapraz başvuru tablosunu
+  // yanlış çözüyor — dosyanın ESKİ, boş alanlarını okuyup her alana undefined
+  // dönüyor. Gerçek bir vakada altı alanın altısı da bu yüzden kayboldu ve
+  // uygulama "alanların doldurulduğundan emin olun" diyerek suçu hastaya
+  // yükledi. Ham tarama aynı dosyadan altısını da okuyor.
+  const taranan = scanFormValues(bytes);
+
+  let form = null;
   try {
-    const doc = await PDFDocument.load(bytes, { updateMetadata: false });
-    const form = doc.getForm();
-    for (const { pdf, app } of FIELD_MAP) {
-      try {
-        const text = cleanValue(form.getTextField(pdf).getText());
-        // birth_date is the one field the DB constrains (repo.js/backup.js want
-        // YYYY-MM-DD), so it is normalized here — or dropped, never guessed.
-        out[app] = app === 'birth_date' ? normalizeBirthDate(text) : text;
-      } catch {
-        // Field missing / not a text field -> leave empty.
-        out[app] = '';
-      }
-    }
+    form = (await PDFDocument.load(bytes, { updateMetadata: false })).getForm();
   } catch {
-    // Not a PDF, not a form, or otherwise unreadable -> all-empty.
-    return emptyResult();
+    form = null; // PDF değil / bozuk: yalnızca ham tarama kalır
   }
+
+  for (const { pdf, app } of FIELD_MAP) {
+    // Ham tarama DOLU bir değer bulduysa o kazanır; bulamadıysa pdf-lib.
+    // Bu sıra bilerek böyle: tarama yalnızca veri EKLEYEBİLİR, pdf-lib'in
+    // doğru okuduğu hiçbir alanı boşaltamaz.
+    let text = cleanValue(taranan.get(pdf));
+    if (!text && form) {
+      try { text = cleanValue(form.getTextField(pdf).getText()); } catch { text = ''; }
+    }
+    out[app] = app === 'birth_date' ? normalizeBirthDate(text) : text;
+  }
+
   // Photo extraction: pdf-lib has no trivial embedded-image extraction API, so
   // we intentionally omit `photo` (best-effort, per spec).
   return out;
