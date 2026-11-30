@@ -7,6 +7,43 @@ Gerekenler: iPhone, telefonu Mac'e bağlayan kablo, bir Apple Kimliği
 
 ---
 
+## Uygulama zaten kuruluysa — kısa yol
+
+İlk kurulumu bir kez yaptıysanız her güncellemede baştan başlamanız gerekmez.
+Telefon kabloyla bağlıyken Terminal'de:
+
+```bash
+cd /Users/salihgedik/HastaKayitApp/HastaKayit
+npm run ios
+```
+
+Bu tek komut sırayla şunları yapar: ortamı denetler, web katmanını derler,
+**sürüm numarasını `package.json`'dan yazar**, Capacitor eşitlemesini yapar ve
+Xcode'u açar. Sonra Xcode'da yapılacak tek şey: üstteki cihaz listesinden
+telefonu seçip **▶ (Play)** düğmesine basmak.
+
+Telefonda uygulama açıldığında **ana ekranın başlığındaki** sürüm numarasına
+bakın ("Hasta Kayıtları" yazısının yanında). `package.json`'daki sürümle aynı
+olmalı. Değilse güncelleme telefona gitmemiştir — Xcode'da doğru cihazın seçili
+olduğundan emin olup ▶ düğmesine yeniden basın.
+
+Aynı numara Ayarlar ekranında da yazıyor ("Sürüm …" satırı, Aylık Özet'in
+hemen üstünde).
+
+> **Bu numara neyi kanıtlar.** Uygulamanın içinde gördüğünüz sürüm,
+> `package.json`'dan derleme anında gömülür; yani **web katmanının güncel
+> olduğunu** gösterir — doktorun kullandığı her şey orada. iOS'un kendi
+> kaydettiği sürüm (Ayarlar > Genel > iPhone Depolama'da görünen) ayrı bir
+> yerden, `project.pbxproj`'tan gelir.
+>
+> O ikincisi 5.19.0'a kadar elle yazılıydı ve **5.9.1'de kalmıştı**: 5.18.0
+> kaynağından derlenen uygulama iOS'a kendini 5.9.1 diye tanıtıyordu. Artık
+> `npm run sync` (dolayısıyla `npm run ios`) o numarayı da her seferinde
+> `package.json`'dan yazıyor, böylece iki yer birbirini tutuyor.
+
+---
+
+
 ## ADIM 1 — Terminal'de hazırlık
 
 **Terminal**'i açın (⌘ + Boşluk → `Terminal` yazın → Enter).
@@ -15,13 +52,18 @@ Aşağıdaki satırları **tek tek** yapıştırın, her birinden sonra Enter'a 
 bitmesini bekleyin. Bir satır bitmeden diğerine geçmeyin.
 
 ```bash
-cd ~/Desktop/IMO2020
+cd /Users/salihgedik/HastaKayitApp/HastaKayit
 ```
+
+> **Yol sizde farklıysa** kendi proje klasörünüzü yazın. Doğru klasörde
+> olduğunuzu şununla teyit edin — bir sürüm numarası yazmalı, hata değil:
+>
+> ```bash
+> node -p "require('./package.json').version"
+> ```
+
 ```bash
 git pull
-```
-```bash
-cd HastaKayit
 ```
 ```bash
 rm -rf node_modules
