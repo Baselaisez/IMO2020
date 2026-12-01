@@ -142,3 +142,22 @@ test('gerçek project.pbxproj üzerinde de çalışır ve idempotenttir', () => 
   assert.equal((bir.match(/DEVELOPMENT_TEAM = ABCDE12345;/g) || []).length, 2);
   assert.equal(pbxTeamYaz(bir, 'ABCDE12345'), bir, 'ikinci yazma dosyayı değiştirmemeli');
 });
+
+test('DEPODAKİ project.pbxproj takım kimliğini TAŞIYOR', () => {
+  // Asıl nöbetçi. Bu değer depoda olmazsa Xcode her temiz kopyada
+  // "Signing for \"App\" requires a development team" der ve HİÇBİR ŞEY
+  // derlenmez; ayrıca Xcode onu yerel dosyaya yazıp git pull'u tıkatır.
+  //
+  // Değer burada AÇIKÇA yazılı: başka bir takıma sessizce kayması, imzanın
+  // ve iCloud kabının başka bir hesaba bağlanması demektir. Takım gerçekten
+  // değişirse bu test kırılır — ki kırılmalı. O zaman:
+  //     npm run ios:team <YENI-KIMLIK>
+  const pbx = readFileSync(join(ROOT, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8');
+  const takimlar = pbxTeamOku(pbx);
+  assert.deepEqual(takimlar, ['J86TKGGQMG'],
+    `Takım kimliği beklenenden farklı: ${takimlar.join(', ') || '(hiç yok)'}`);
+  // Uygulamanın iki yapılandırması (Debug + Release) da taşımalı: yalnızca
+  // birinde olması, Xcode'un hangisiyle derlediğine bağlı sessiz bir
+  // tutarsızlık bırakırdı.
+  assert.equal((pbx.match(/DEVELOPMENT_TEAM = J86TKGGQMG;/g) || []).length, 2);
+});
