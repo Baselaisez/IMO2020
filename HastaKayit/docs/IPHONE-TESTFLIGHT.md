@@ -1,7 +1,7 @@
-# İki iPhone'a kurulum — TestFlight (kablosuz)
+# iPhone'lara kurulum — TestFlight (kablosuz)
 
 Kabloyla tek telefona kurmak için [IPHONE-ADIM-ADIM.md](IPHONE-ADIM-ADIM.md).
-Bu dosya **iki telefona birden, kablosuz** kurulum içindir ve ücretli Apple
+Bu dosya **telefonlara birden, kablosuz** kurulum içindir ve ücretli Apple
 Developer Program üyeliği gerektirir.
 
 Bu bir **kayıt**tır: her adım sırayla yazılı, böylece ileride tekrar

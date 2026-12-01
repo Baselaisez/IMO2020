@@ -15,6 +15,7 @@
 //
 // Çalıştırma:  npm run ios:check   (npm run ios bunu kendiliğinden çağırır)
 import { execFileSync } from 'node:child_process';
+import { pbxTeamOku } from './ios-team.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -262,6 +263,29 @@ if (kind === 'xcode') {
     for (const c of cihazlar) ok(`Bağlı iPhone: ${c.ad} (iOS ${c.ios})`);
     if (verdict === 'coklu') {
       warn('Birden fazla cihaz bağlı — Xcode\'da üstteki listeden DOĞRU telefonu seçin.');
+    }
+  }
+}
+
+// 5c) İMZALAMA TAKIMI — ücretli Apple Developer hesabında zorunlu.
+// DEVELOPMENT_TEAM yazılı değilse Xcode "Signing for \"App\" requires a
+// development team" der ve HİÇBİR ŞEY derlenmez. Bu değer depoya yazılabilir
+// (gizli bir anahtar değildir, her uygulamanın imzasında görünür); yazılmazsa
+// Xcode'da elle seçilir ve project.pbxproj her kopyada kirlenerek git pull'u
+// tıkar — bu projede tam olarak böyle oldu.
+{
+  const pbxYol = path.join(root, 'ios', 'App', 'App.xcodeproj', 'project.pbxproj');
+  if (existsSync(pbxYol)) {
+    const takimlar = pbxTeamOku(readFileSync(pbxYol, 'utf8')).filter(Boolean);
+    if (takimlar.length === 1) ok(`İmzalama takımı yazılı: ${takimlar[0]}`);
+    else if (takimlar.length > 1) {
+      warn(`Yapılandırmalar FARKLI takım kullanıyor: ${takimlar.join(', ')}`);
+      console.log('        Tek değere getirin:  npm run ios:team <TAKIM-KIMLIGI>');
+    } else {
+      warn('İmzalama takımı yazılı değil — Xcode "requires a development team" diyecek.');
+      console.log('        Kimliği developer.apple.com > Account > Membership sayfasındaki');
+      console.log('        "Team ID" satırında bulursunuz (10 karakter), sonra bir kez:');
+      console.log('        npm run ios:team ABCDE12345');
     }
   }
 }

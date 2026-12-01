@@ -52,22 +52,37 @@ adımda sonsuza kadar bekler. Çözüm: **App Store > Xcode > Güncelle**. App
 Store daha yeni bir Xcode önermiyorsa önce **macOS'u** güncellemek gerekir.
 
 **7. İmzalama — telefonu hesaba kaydetmek**
-`npm run ios` Xcode'u açtığında soldaki ağaçtan **App** ▸ **Signing &
+
+Önce takım kimliğini **bir kez** projeye yazın; yoksa Xcode her temiz kopyada
+*"Signing for 'App' requires a development team"* der ve hiçbir şey derlenmez:
+
+```bash
+npm run ios:team ABCDE12345
+```
+
+Kimliği `developer.apple.com > Account > Membership` sayfasındaki **Team ID**
+satırında bulursunuz (10 karakter). Gizli bir anahtar değildir. Bir kez yazıp
+commit edin — böylece `project.pbxproj` bir daha kendiliğinden değişip
+`git pull`'u tıkamaz.
+
+Sonra `npm run ios` Xcode'u açtığında soldaki ağaçtan **App** ▸ **Signing &
 Capabilities** sekmesi:
 - **Automatically manage signing** işaretli olmalı.
-- **Team**: Salih'in Apple Kimliği (*Personal Team*).
+- **Team**: ücretli Apple Developer takımınız.
 - "Device not registered" uyarısı çıkarsa yanındaki **Register Device**
-  düğmesine basın. Yeni telefon hesaba böyle eklenir.
+  düğmesine basın. Yeni telefon hesaba böyle eklenir (ücretli hesapta yılda
+  100 cihaza kadar).
 
 **8. Kurun**
 Üstteki cihaz listesinden **yeni telefonu** seçin, **▶** düğmesine basın.
 Telefonda ilk açılışta: `Ayarlar > Genel > VPN ve Cihaz Yönetimi > (Apple
 Kimliği) > Güven`.
 
-> Üçüncü telefon da eklendiğine göre aşağıdaki **7 gün kuralı** artık üç cihaz
-> için birden geçerli: ücretsiz hesapta uygulama her telefonda 7 günde bir
-> yeniden kurulmalı. Bundan kurtulmanın yolu `docs/IPHONE-TESTFLIGHT.md`
-> içinde anlatılıyor.
+> **Ücretli hesabınız varsa kabloya hiç gerek yok.** Yeni telefonu Xcode'a
+> tanıtmak yerine [TestFlight](IPHONE-TESTFLIGHT.md) ile kablosuz kurmak daha
+> kolay: yapıyı bir kez yüklersiniz, üç telefon da App Store'dan iner gibi
+> kurar ve sonraki güncellemeler de kablosuz gelir. Yukarıdaki adımlar,
+> telefona **doğrudan** kurmak istediğinizde geçerlidir.
 
 ---
 
@@ -250,16 +265,21 @@ Hazır.
 
 ---
 
-## ÖNEMLİ — 7 gün kuralı
+## 7 gün kuralı — hangi hesapta geçerli
 
-Ücretsiz Apple hesabıyla kurulan uygulama **7 gün sonra açılmaz olur**. O zaman
-telefonu tekrar Mac'e bağlayıp **ADIM 6**'yı (▶ düğmesi) tekrarlamanız gerekir.
-Verileriniz silinmez.
+**Ücretli Apple Developer Program üyeliğiniz varsa bu bölüm sizi İLGİLENDİRMEZ.**
+Ücretli hesapta imza bir yıl geçerlidir; uygulama kendiliğinden kapanmaz.
 
-Bundan kurtulmak için yılda ~99 $'lık **Apple Developer Program** üyeliği
-gerekir; onunla uygulama bir yıl çalışır.
+Yalnızca **ücretsiz** Apple Kimliğiyle (*Personal Team*) kurulan uygulama
+**7 gün sonra açılmaz olur** ve her telefonda kabloyla yeniden kurulması
+gerekir.
 
----
+Hangisinde olduğunuzu Xcode söyler: `Signing & Capabilities` sekmesindeki
+**Team** satırında adınızın yanında *(Personal Team)* yazıyorsa ücretsiz
+hesaptasınız.
+
+Ücretli hesapta üç telefona da **kablosuz** kurmanın yolu:
+[IPHONE-TESTFLIGHT.md](IPHONE-TESTFLIGHT.md).
 
 ## Bir yerde takılırsanız
 
