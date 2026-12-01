@@ -150,3 +150,69 @@ test('imzalama tarafı eksikse ENGELLER (sync bunu düzeltemez)', () => {
 test('sync ÇALIŞMIŞ ama eklenti listede yoksa ENGELLER (gerçek arıza)', () => {
   assert.equal(icloudSeverity({ classList: ['FilesystemPlugin'], entitlementsExists: true, pbxHasEntitlements: true }), 'block');
 });
+
+// ---------------------------------------------------------------------------
+// BAĞLI TELEFONU GÖRMEK
+//
+// Doktorun arkadaşı yepyeni bir iPhone aldı ve Xcode'a tanıtmak gerekti. Yeni
+// bir cihaz ilk kez takıldığında dört yerde takılıyor — kablo veri taşımıyor,
+// telefon kilitli, "Bu Bilgisayara Güven" sorusu yanıtlanmamış, Geliştirici
+// Modu kapalı — ve HİÇBİRİ Xcode'da anlaşılır bir hata vermiyor: cihaz
+// listede yoktur, o kadar. Denetim betiği artık en azından "görüyor muyuz"
+// sorusunu kesin yanıtlıyor.
+// ---------------------------------------------------------------------------
+import { parseXctraceDevices, deviceAdvice } from '../scripts/ios-preflight.mjs';
+
+// `xcrun xctrace list devices` çıktısının gerçek biçimi.
+const XCTRACE = `== Devices ==
+Salih iMac (00006000-001E4C2E0123456A)
+Salih iPhone (26.1) (00008140-0012345678901234)
+== Devices Offline ==
+Eski iPhone (18.4) (00008030-000A1B2C3D4E5F60)
+== Simulators ==
+iPhone 17 Pro Simulator (26.0) (A1B2C3D4-E5F6-7890-ABCD-EF1234567890)
+iPad Pro 13-inch Simulator (26.0) (B1B2C3D4-E5F6-7890-ABCD-EF1234567890)
+`;
+
+test('bağlı cihazlar: yalnızca GERÇEK ve BAĞLI telefonlar sayılır', () => {
+  const c = parseXctraceDevices(XCTRACE);
+  assert.deepEqual(c, [{ ad: 'Salih iPhone', ios: '26.1', udid: '00008140-0012345678901234' }]);
+});
+
+test('bağlı cihazlar: Mac\'in kendisi telefon sanılmaz', () => {
+  // Mac aynı bölümde listelenir ama iOS sürümü parantezi YOKTUR. Onu telefon
+  // saymak, hiç telefon bağlı değilken "bağlı" demek olurdu — yani denetimi
+  // işe yaramaz hale getirirdi.
+  assert.deepEqual(parseXctraceDevices('== Devices ==\nSalih iMac (00006000-001E4C2E0123456A)\n'), []);
+});
+
+test('bağlı cihazlar: SİMÜLATÖR telefon sanılmaz', () => {
+  // En tehlikeli karışıklık bu: simülatör her zaman oradadır. Onu saymak,
+  // doktora "telefon bağlı" deyip saatlerce yanlış yerde aratırdı.
+  const yalnizSim = `== Devices ==
+Salih iMac (00006000-001E4C2E0123456A)
+== Simulators ==
+iPhone 17 Pro Simulator (26.0) (A1B2C3D4-E5F6-7890-ABCD-EF1234567890)
+`;
+  assert.deepEqual(parseXctraceDevices(yalnizSim), []);
+  assert.equal(deviceAdvice(parseXctraceDevices(yalnizSim)), 'yok');
+});
+
+test('bağlı cihazlar: ÇEVRİMDIŞI cihaz bağlı sayılmaz', () => {
+  // "Devices Offline" bölümündeki telefon daha önce bağlanmış ama şu an yok.
+  assert.equal(parseXctraceDevices(XCTRACE).some((c) => c.ad === 'Eski iPhone'), false);
+});
+
+test('deviceAdvice: yok / tek / coklu', () => {
+  assert.equal(deviceAdvice([]), 'yok');
+  assert.equal(deviceAdvice(null), 'yok');
+  assert.equal(deviceAdvice([{ ad: 'a', ios: '26.1', udid: 'x'.repeat(8) }]), 'tek');
+  // Birden fazla cihazda Xcode'da YANLIŞ olanı seçmek çok kolay; bu uyarılmalı.
+  assert.equal(deviceAdvice([{ ad: 'a' }, { ad: 'b' }]), 'coklu');
+});
+
+test('bağlı cihazlar: bozuk/boş çıktıda çökmez', () => {
+  assert.deepEqual(parseXctraceDevices(''), []);
+  assert.deepEqual(parseXctraceDevices(null), []);
+  assert.deepEqual(parseXctraceDevices('xcrun: error: unable to find utility'), []);
+});

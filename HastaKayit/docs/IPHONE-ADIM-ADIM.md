@@ -7,6 +7,70 @@ Gerekenler: iPhone, telefonu Mac'e bağlayan kablo, bir Apple Kimliği
 
 ---
 
+## Yeni bir iPhone'u ilk kez Xcode'a tanıtmak
+
+Yepyeni bir telefon takıldığında Xcode onu çoğu zaman **listede hiç
+göstermez** — ve bunun için anlaşılır bir hata vermez. Sebep neredeyse her
+zaman aşağıdaki sırada bulunur.
+
+**1. Geliştirici Modu** (telefonda, bir kez)
+`Ayarlar > Gizlilik ve Güvenlik > Geliştirici Modu` → açın. Telefon **yeniden
+başlar** ve açılışta bir kez daha onay ister. Bu seçenek, telefon Xcode'lu bir
+Mac'e hiç bağlanmadıysa menüde **görünmeyebilir**; o zaman önce kabloyu takıp
+2. adımı yapın, sonra menüye dönün.
+
+**2. Kablo ve kilit**
+- Kablo **veri taşıyan** bir kablo olmalı; bazı ucuz şarj kabloları yalnızca
+  güç taşır ve telefon hiç görünmez.
+- Telefon **açık ve kilidi açık** olmalı.
+
+**3. "Bu Bilgisayara Güven"**
+Telefonda çıkan soruya **Güven** deyin ve telefonun şifresini girin. Soru
+çıkmadıysa kabloyu çıkarıp takın. Daha önce yanlışlıkla "Güvenme" denmişse:
+`Ayarlar > Genel > Aktar veya iPhone'u Sıfırla > Sıfırla > Konum ve Gizliliği
+Sıfırla`, sonra kabloyu yeniden takın.
+
+**4. Mac'te doğrulayın** — Xcode'u açmadan, Terminal'de:
+
+```bash
+cd /Users/salihgedik/HastaKayitApp/HastaKayit
+npm run ios:check
+```
+
+Çıktıda **"Bağlı iPhone: … (iOS …)"** satırını görmelisiniz. Görmüyorsanız
+sorun yukarıdaki üç adımdan birindedir; Xcode'a geçmenin anlamı yok.
+
+**5. Xcode telefonu hazırlasın**
+Xcode'da `Window > Devices and Simulators` (⇧⌘2). Telefon soldaki listede
+görünür ve altında **"Preparing device for development…"** yazar. Bu iş
+**ilk seferde uzun sürebilir** (10-30 dakika); bitmeden ▶ düğmesine basmayın.
+
+**6. Xcode yeni iOS'u tanıyor mu?**
+Yepyeni bir telefon, yepyeni bir iOS sürümüyle gelir. Xcode eskiyse telefonu
+tanımaz ve *"iOS … is not supported by this version of Xcode"* der ya da 5.
+adımda sonsuza kadar bekler. Çözüm: **App Store > Xcode > Güncelle**. App
+Store daha yeni bir Xcode önermiyorsa önce **macOS'u** güncellemek gerekir.
+
+**7. İmzalama — telefonu hesaba kaydetmek**
+`npm run ios` Xcode'u açtığında soldaki ağaçtan **App** ▸ **Signing &
+Capabilities** sekmesi:
+- **Automatically manage signing** işaretli olmalı.
+- **Team**: Salih'in Apple Kimliği (*Personal Team*).
+- "Device not registered" uyarısı çıkarsa yanındaki **Register Device**
+  düğmesine basın. Yeni telefon hesaba böyle eklenir.
+
+**8. Kurun**
+Üstteki cihaz listesinden **yeni telefonu** seçin, **▶** düğmesine basın.
+Telefonda ilk açılışta: `Ayarlar > Genel > VPN ve Cihaz Yönetimi > (Apple
+Kimliği) > Güven`.
+
+> Üçüncü telefon da eklendiğine göre aşağıdaki **7 gün kuralı** artık üç cihaz
+> için birden geçerli: ücretsiz hesapta uygulama her telefonda 7 günde bir
+> yeniden kurulmalı. Bundan kurtulmanın yolu `docs/IPHONE-TESTFLIGHT.md`
+> içinde anlatılıyor.
+
+---
+
 ## Uygulama zaten kuruluysa — kısa yol
 
 İlk kurulumu bir kez yaptıysanız her güncellemede baştan başlamanız gerekmez.

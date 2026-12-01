@@ -140,6 +140,43 @@ export function sceneLifecycleIssues({ infoPlist, appDelegate }) {
   return issues;
 }
 
+/**
+ * `xcrun xctrace list devices` çıktısından BAĞLI GERÇEK cihazları çıkarır.
+ *
+ * Çıktı üç bölüme ayrılır: == Devices ==, == Devices Offline ==, == Simulators ==.
+ * Yalnızca ilki ilgilendiriyor; simülatörü "telefon bağlı" sanmak, doktoru
+ * saatlerce yanlış yerde arattırır. Mac'in kendisi de o bölümde listelenir ama
+ * iOS sürümü parantezi YOKTUR — ayırt etme kuralı budur.
+ *
+ * Satır biçimi:  Salih iPhone (26.1) (00008140-0012...)
+ */
+export function parseXctraceDevices(out) {
+  const satirlar = String(out ?? '').split('\n');
+  const cihazlar = [];
+  let icerideyiz = false;
+  for (const ham of satirlar) {
+    const satir = ham.trim();
+    if (/^==\s*Devices\s*==$/i.test(satir)) { icerideyiz = true; continue; }
+    if (/^==/.test(satir)) { icerideyiz = false; continue; }   // Offline, Simulators, …
+    if (!icerideyiz || !satir) continue;
+    // Ad (iOS sürümü) (UDID) — sürüm parantezi yoksa bu Mac'in kendisidir.
+    const m = satir.match(/^(.+?)\s+\(([0-9][0-9.]*)\)\s+\(([0-9A-Fa-f-]{8,})\)$/);
+    if (m) cihazlar.push({ ad: m[1].trim(), ios: m[2], udid: m[3] });
+  }
+  return cihazlar;
+}
+
+/**
+ * Bağlı cihaz listesine göre ne söylenmeli? Saf — testi var.
+ * 'yok'   : hiç telefon görünmüyor (kablo / kilit / Güven / Geliştirici Modu)
+ * 'tek'   : tam bir telefon var
+ * 'coklu' : birden fazla — Xcode'da YANLIŞ olanı seçmek çok kolay
+ */
+export function deviceAdvice(cihazlar) {
+  if (!cihazlar || cihazlar.length === 0) return 'yok';
+  return cihazlar.length === 1 ? 'tek' : 'coklu';
+}
+
 function run(cmd, args) {
   try { return { out: execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) }; }
   catch (e) { return { err: e, out: `${e.stdout || ''}${e.stderr || ''}` }; }
@@ -204,6 +241,30 @@ if (kind === 'xcode') {
 const rt = run('xcrun', ['simctl', 'list', 'runtimes']);
 if (hasIosRuntime(rt.out)) ok('iOS simülatörü kurulu');
 else warn('iOS simülatörü kurulu değil — gerçek iPhone\'a kuracaksanız GEREKMEZ.');
+
+// 5b) BAĞLI TELEFON — yeni bir cihaz ilk kez takıldığında en çok burada takılıyor.
+// Xcode "cihazı görmüyorsa" sebep neredeyse her zaman şu dörtten biridir ve
+// hiçbiri Xcode'da anlaşılır bir hata vermez: kablo veri taşımıyor, telefon
+// kilitli, "Bu Bilgisayara Güven" sorulmamış/reddedilmiş, Geliştirici Modu
+// kapalı. Burada en azından "görüyor muyuz" sorusunu kesin yanıtlıyoruz.
+if (kind === 'xcode') {
+  const dl = run('xcrun', ['xctrace', 'list', 'devices']);
+  const cihazlar = parseXctraceDevices(dl.out);
+  const verdict = deviceAdvice(cihazlar);
+  if (verdict === 'yok') {
+    warn('Kabloyla bağlı bir iPhone görünmüyor — simülatöre derlemek için sorun değil,');
+    console.log('        gerçek telefona kuracaksanız sırayla kontrol edin:');
+    console.log('        1) Kablo VERİ taşıyan bir kablo mu (bazı şarj kabloları taşımaz)');
+    console.log('        2) Telefon AÇIK ve KİLİDİ AÇIK mı');
+    console.log('        3) Telefonda "Bu Bilgisayara Güven" sorusuna Güven denildi mi');
+    console.log('        4) Ayarlar > Gizlilik ve Güvenlik > Geliştirici Modu AÇIK mı (açınca telefon yeniden başlar)');
+  } else {
+    for (const c of cihazlar) ok(`Bağlı iPhone: ${c.ad} (iOS ${c.ios})`);
+    if (verdict === 'coklu') {
+      warn('Birden fazla cihaz bağlı — Xcode\'da üstteki listeden DOĞRU telefonu seçin.');
+    }
+  }
+}
 
 // 6) Proje hazır mı?
 if (existsSync(path.join(root, 'node_modules', '@capacitor', 'ios'))) ok('npm bağımlılıkları kurulu');
