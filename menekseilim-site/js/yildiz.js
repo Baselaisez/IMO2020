@@ -121,7 +121,9 @@
     }
   }
 
+  var olu = false; // grafik bağlamı kaybolduysa bir daha çizilmez, resim görünür
   function ciz(yaw, pitch, spin) {
+    if (olu) return;
     boyutla();
     gl.uniform2f(uCoz, tuval.width, tuval.height);
     gl.uniformMatrix3fv(uDon, false, matris(yaw, pitch, spin));
@@ -153,14 +155,17 @@
         DUR.spin + t * 0.12);
   }
   function durum() {
-    var olmali = gorunur && !document.hidden && !sakin;
+    var olmali = !olu && gorunur && !document.hidden && !sakin;
     if (olmali && !calisiyor) { calisiyor = true; son = 0; istek = requestAnimationFrame(kare); }
     else if (!olmali && calisiyor) { calisiyor = false; if (istek) cancelAnimationFrame(istek); istek = 0; }
   }
 
   tuval.addEventListener("webglcontextlost", function (e) {
     e.preventDefault();
+    olu = true;
     calisiyor = false;
+    if (istek) cancelAnimationFrame(istek);
+    istek = 0;
     kutu.classList.remove("hazir");
   });
   if (sakin) {
