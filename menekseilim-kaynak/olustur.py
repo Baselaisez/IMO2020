@@ -523,6 +523,7 @@ HAYIR_VITRIN = f"""    <article class="hayir-vitrin koyu">
         <a class="btn btn-altin" href="bagis.html#bagis-maltepe">Metrekare bağışla {IKON['ok']}</a>
       </div>
       <div class="vitrin-fiyat"><span class="ar" lang="ar">صدقة جارية</span><b>1 m²</b><span>{tl(MALTEPE['secenekler'][0][1])}</span></div>
+      <figure class="vitrin-video">{video("maltepe", "maltepe")}<figcaption>Tadilatı bekleyen Maltepe binamız</figcaption></figure>
     </article>"""
 HAYIR_KARTLARI = "\n".join(hayir_kart(a) for a in BAGIS_ALANLARI if a["id"] != "maltepe")
 

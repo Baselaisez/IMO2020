@@ -308,7 +308,7 @@ html.acilis-kapandi .acilis { display: none; }
 .videolar figcaption { color: var(--metin-soluk); font-size: 1rem; }
 @media (max-width: 700px) { .videolar { grid-template-columns: 1fr; } .videolar .video { max-width: 320px; margin-inline: auto; } }
 
-.giris-video, .videolar figure { position: relative; }
+.giris-video, .videolar figure, .vitrin-video { position: relative; }
 .video-yukleniyor::after, .video-hata::after { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 2; max-width: 80%; text-align: center; padding: .55rem 1rem; border-radius: 999px; font-weight: 700; font-size: .95rem; pointer-events: none; }
 .video-yukleniyor::after { content: "Video yükleniyor…"; background: rgba(18, 60, 65, .9); color: #fff; }
 .video-hata::after { content: "Video şu an açılamadı, lütfen biraz sonra tekrar deneyin."; background: rgba(255, 255, 255, .95); color: var(--hata); border-radius: 14px; }
@@ -457,7 +457,7 @@ html.acilis-kapandi .acilis { display: none; }
 .adim-no { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--yesil); color: #fff; font-family: var(--govde); font-size: .95rem; font-weight: 700; flex: none; }
 
 /* ---------- hayır kapıları (anasayfa) ---------- */
-.hayir-vitrin { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2.5rem; align-items: center; padding: clamp(1.75rem, 4vw, 3rem); border-radius: var(--radius); margin-bottom: 1.25rem; box-shadow: var(--golge); }
+.hayir-vitrin { display: grid; grid-template-columns: minmax(0, 1fr) auto 230px; grid-template-areas: "metin fiyat video"; gap: 2.5rem; align-items: center; padding: clamp(1.75rem, 4vw, 3rem); border-radius: var(--radius); margin-bottom: 1.25rem; box-shadow: var(--golge); }
 .hayir-vitrin h3 { font-size: clamp(1.5rem, 2.6vw, 2.05rem); margin: .9rem 0 .6rem; max-width: 20em; }
 .hayir-vitrin p { max-width: 40em; margin-bottom: 1.5rem; }
 .vitrin-fiyat { position: relative; isolation: isolate; width: 210px; height: 210px; display: grid; place-content: center; justify-items: center; text-align: center; line-height: 1.15; margin-right: 1rem; }
@@ -466,7 +466,12 @@ html.acilis-kapandi .acilis { display: none; }
 .vitrin-fiyat .ar { font-family: var(--hat); font-weight: 700; font-size: 1rem; color: var(--altin-acik); margin-bottom: .2rem; }
 .vitrin-fiyat b { font-family: var(--baslik); font-weight: 600; font-size: 2.5rem; color: #fff; }
 .vitrin-fiyat span:last-child { font-weight: 700; font-size: 1.3rem; color: var(--altin-acik); font-variant-numeric: tabular-nums; }
-@media (max-width: 760px) { .hayir-vitrin { grid-template-columns: 1fr; gap: 1rem; } .vitrin-fiyat { order: -1; width: 170px; height: 170px; margin: 0; } .vitrin-fiyat::before, .vitrin-fiyat::after { inset: 24px; } .vitrin-fiyat b { font-size: 2rem; } .vitrin-fiyat span:last-child { font-size: 1.1rem; } }
+.vitrin-metin { grid-area: metin; min-width: 0; }
+.vitrin-fiyat { grid-area: fiyat; }
+.vitrin-video { grid-area: video; margin: 0; display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.vitrin-video figcaption { color: var(--metin-acik); font-size: .95rem; text-align: center; }
+@media (max-width: 1000px) { .hayir-vitrin { grid-template-columns: minmax(0, 1fr) 220px; grid-template-areas: "fiyat video" "metin video"; row-gap: 1rem; } .vitrin-fiyat { justify-self: start; width: 170px; height: 170px; margin: 0; } .vitrin-fiyat::before, .vitrin-fiyat::after { inset: 24px; } }
+@media (max-width: 760px) { .hayir-vitrin { grid-template-columns: 1fr; grid-template-areas: "fiyat" "metin" "video"; gap: 1rem; } .vitrin-video { width: min(100%, 300px); justify-self: center; } .vitrin-fiyat { width: 170px; height: 170px; margin: 0; } .vitrin-fiyat::before, .vitrin-fiyat::after { inset: 24px; } .vitrin-fiyat b { font-size: 2rem; } .vitrin-fiyat span:last-child { font-size: 1.1rem; } }
 
 .hayir-izgara { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
 @media (max-width: 1000px) { .hayir-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
