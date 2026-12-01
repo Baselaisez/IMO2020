@@ -71,3 +71,21 @@ test('package.json: guncelle komutu tanimli', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(pkg.scripts.guncelle, 'node scripts/guncelle.mjs');
 });
+
+test('guncelle: ÜRETİLEN iki dosyanın da yerel değişikliği atılır', () => {
+  // Doktorun Mac'inde `git pull`'u tıkayan iki dosya vardı ve ilk sürümde
+  // yalnızca BİRİNİ temizliyorduk. İkincisi — Xcode'un imzalama takımını
+  // yazdığı project.pbxproj — aynı hatayı aynen tekrarlatırdı: "local changes
+  // would be overwritten", iptal, ve eski sürümün sessizce derlenmesi.
+  //
+  // Kaynaktan sınanıyor, çünkü guncelle.mjs içe aktarılır aktarılmaz gerçek
+  // bir `git pull` çalıştırır.
+  const src = readFileSync(join(ROOT, 'scripts/guncelle.mjs'), 'utf8');
+  const blok = src.slice(src.indexOf('URETILEN_DOSYALAR = ['), src.indexOf('];', src.indexOf('URETILEN_DOSYALAR = [')));
+  assert.match(blok, /'package-lock\.json'/, 'npm install bu dosyayi her seferinde degistirir');
+  assert.match(blok, /'ios\/App\/App\.xcodeproj\/project\.pbxproj'/, 'Xcode bu dosyayi yazar');
+  // Temizlik DÖNGÜ ile yapılmalı: tek dosyaya sabitlenmiş bir checkout,
+  // listeye yeni dosya eklenince sessizce atlar.
+  assert.match(src, /for \(const dosya of URETILEN_DOSYALAR\)/);
+  assert.match(src, /calistir\('git', \['checkout', '--', dosya\]\)/);
+});

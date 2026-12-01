@@ -38,17 +38,31 @@ const calistir = (komut, args, opts = {}) =>
 
 function adim(no, baslik) { yaz(`\n=== ${no}) ${baslik} ===`); }
 
-// --- 1) package-lock.json yerel değişikliğini at ---------------------------
-adim(1, 'Guncellemenin onundeki engeli kaldir');
-try {
-  const kirli = calistir('git', ['status', '--porcelain', '--', 'package-lock.json']).trim();
-  if (kirli) {
-    calistir('git', ['checkout', '--', 'package-lock.json']);
-    yaz('package-lock.json eski haline getirildi (uretilen dosya, veri degil)');
-  } else {
-    yaz('package-lock.json zaten temiz');
-  }
-} catch (e) { yaz('UYARI: ' + (e.stderr || e.message)); }
+// --- 1) Güncellemenin önündeki engelleri kaldır ----------------------------
+//
+// Bu İKİ dosya da ARAÇLAR tarafından üretilir, elle yazılmaz; ikisi de
+// doktorun Mac'inde `git pull`'u "local changes would be overwritten"
+// diyerek iptal etti ve güncelleme günlerce inmedi:
+//
+//   package-lock.json                     -> her `npm install` değiştirir
+//   ios/App/App.xcodeproj/project.pbxproj -> Xcode, imzalama takımı seçilince
+//                                            ve her derlemede yazar
+//
+// Doğru hâlleri depodadır; yerel değişikliği atmak veri kaybı DEĞİLDİR.
+export const URETILEN_DOSYALAR = [
+  'package-lock.json',
+  'ios/App/App.xcodeproj/project.pbxproj',
+];
+
+adim(1, 'Guncellemenin onundeki engelleri kaldir');
+for (const dosya of URETILEN_DOSYALAR) {
+  try {
+    const kirli = calistir('git', ['status', '--porcelain', '--', dosya]).trim();
+    if (!kirli) { yaz(`${dosya} zaten temiz`); continue; }
+    calistir('git', ['checkout', '--', dosya]);
+    yaz(`${dosya} eski haline getirildi (uretilen dosya, veri degil)`);
+  } catch (e) { yaz('UYARI: ' + (e.stderr || e.message)); }
+}
 
 // --- 2) Güncellemeyi indir -------------------------------------------------
 adim(2, 'Guncellemeyi indir');
