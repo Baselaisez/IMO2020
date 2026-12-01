@@ -75,25 +75,23 @@ sudo xcodebuild -license accept
 
 ## ADIM 1 — Mac'teki kodu güncelleyin
 
-Xcode'da **Team** seçtiğinizde Xcode proje dosyasına kendi satırını yazar. Bu
-yüzden düz `git pull` çakışabilir. Güvenli sıra:
-
-ADIM 0a'daki klasörde olduğunuzdan emin olun (`pwd` ile görebilirsiniz), sonra
-komutları **tek tek** çalıştırın — hepsini birden yapıştırırsanız ilki
-başarısız olsa bile diğerleri yanlış klasörde çalışır:
+ADIM 0a'daki klasörde olduğunuzdan emin olun (`pwd` ile görebilirsiniz), sonra:
 
 ```bash
-git stash
-git pull origin claude/iphone-mac-app-versions-9sq20o
+npm run guncelle
 npm install
 npm run ios
 ```
 
-- `git stash` yerel değişikliği (Team seçimi) kenara alır. Kaybolmaz; zaten
-  Xcode'da iki saniyede yeniden seçilir.
+- `npm run guncelle` güncellemeyi indirir. Önce `package-lock.json` ve
+  `ios/App/App.xcodeproj/project.pbxproj` dosyalarının yerel değişikliklerini
+  eski haline getirir — ikisi de araç üretimidir ve ikisi de daha önce
+  `git pull`'u "local changes would be overwritten" diyerek iptal ettirmişti.
+  Pull başarısız olursa betik **DURUR**; eski sürümü sessizce derlemez.
 - `npm install` **şarttır**: iCloud eklentisi bu adımda bağlanır.
-- `npm run ios` derler, iOS'a kopyalar, ortam denetimini çalıştırır ve Xcode'u
-  açar.
+- `npm run ios` ortam denetimini çalıştırır (bağlı telefonu ve imzalama
+  takımını da söyler), derler, iOS'a kopyalar, sürüm numarasını `package.json`
+  'dan yazar ve Xcode'u açar.
 
 **Doğrulama:** Xcode açılınca sol alttaki **Package Dependencies** listesinde
 **HastakayitIcloud** görünmeli. Görünmüyorsa `npm install` çalışmamıştır.
@@ -105,6 +103,14 @@ npm run ios
 Sol panelde mavi **App** → **TARGETS ▸ App** → **Signing & Capabilities**.
 
 1. **Team** → `Salih Gedik` (yanında *(Personal Team)* yazmayan).
+
+   > Takım kimliğini bir kez projeye yazarsanız bu adımı her güncellemede
+   > tekrarlamanız gerekmez ve proje dosyası kirlenmez:
+   >
+   > ```bash
+   > npm run ios:team          # mevcut değeri söyler
+   > npm run ios:team ABCDE12345   # yazar
+   > ```
 2. Artık listede **iCloud** adlı yeni bir bölüm olmalı; içinde
    **iCloud Documents** işaretli ve kap adı `iCloud.com.hastakayit.app`.
 
@@ -142,6 +148,15 @@ Tarayıcıda **appstoreconnect.apple.com** → **Apps** → sol üstte **+** →
 
 ## ADIM 4 — Arşivleyin ve yükleyin
 
+**Önce** yüklemeyi reddettirecek bir eksik var mı bakın — Archive dakikalarca
+sürer ve ret, dakikalar sonra Apple'ın sunucusunda gelir:
+
+```bash
+npm run ios:store
+```
+
+"Tamam" demiyorsa yazdığı sorunları düzeltmeden devam etmeyin.
+
 1. Üst ortadaki cihaz seçicide **Any iOS Device (arm64)** seçili olsun.
    *(Simulator seçiliyken Archive menüsü gri kalır — en sık yapılan hata budur.)*
 2. Menü: **Product ▸ Archive** (3–8 dakika).
@@ -156,13 +171,14 @@ Yükleme bitince App Store Connect → **TestFlight** sekmesinde yapı
 
 ---
 
-## ADIM 5 — İki telefonu test kullanıcısı yapın
+## ADIM 5 — Telefonları test kullanıcısı yapın
 
-1. App Store Connect → **Users and Access** → **+** → iki telefonun **Apple
-   Kimliği e-postasını** ekleyin (Role: **Developer** yeterli).
+1. App Store Connect → **Users and Access** → **+** → her telefonun **Apple
+   Kimliği e-postasını** ekleyin (Role: **Developer** yeterli). Üç cihaz aynı
+   Apple Kimliğini kullanıyorsa **tek kişi eklemek yeterlidir**.
    Her birine davet e-postası gider; **kabul etmeleri gerekir**.
 2. **TestFlight** sekmesi → **Internal Testing** → **+** ile grup oluşturun →
-   o iki kişiyi ekleyin → işlenmiş yapıyı gruba atayın.
+   kişileri ekleyin → işlenmiş yapıyı gruba atayın.
 3. Telefonlarda: App Store'dan **TestFlight** uygulamasını indirip **aynı Apple
    Kimliğiyle** açsınlar. **Hasta Kayıt** orada görünür → **Install**.
 
@@ -211,10 +227,22 @@ geri dirilmez.
 
 ## Sonraki güncellemeler
 
-Aynı sürüm numarasıyla ikinci kez yükleme yapılamaz. Her yüklemeden önce:
+Aynı sürüm numarasıyla ikinci kez yükleme yapılamaz: App Store Connect
+"The bundle version must be higher than the previously uploaded version" der.
 
-Xcode → **App target ▸ General ▸ Build** sayısını bir artırın (1 → 2 → 3…).
-Sonra yine **Product ▸ Archive ▸ Distribute**.
+**Build sayısını Xcode'da ELLE ARTIRMAYIN.** 5.19.0'dan beri hem sürüm hem
+build numarası `package.json`'dan türetiliyor (5.22.0 → build 52200) ve
+`npm run sync` elle yazılanı **ezer**. Elle artırmak, hiçbir uyarı vermeden
+geri alınan bir değişikliktir.
+
+Doğrusu: **sürümü yükseltin**, build kendiliğinden artar.
+
+```bash
+npm version 5.22.1 --no-git-tag-version
+npm run ios
+```
+
+Sonra yine `npm run ios:store`, ardından **Product ▸ Archive ▸ Distribute**.
 
 Kod güncellemesi için her seferinde ADIM 1'i tekrarlayın.
 
