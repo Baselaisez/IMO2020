@@ -238,7 +238,7 @@ def _surum(rel):
 
 
 # Stil ve betik değişince tarayıcı eski kopyayı kullanmasın: adreslerine içerik özeti eklenir
-SURUM = {r: _surum(r) for r in ("css/style.css", "css/fonts.css", "js/main.js")}
+SURUM = {r: _surum(r) for r in ("css/style.css", "css/fonts.css", "js/main.js", "js/yildiz.js")}
 # Sayfa açılırken hemen gereken yazı tipleri önceden yüklenir
 ONYUKLE_FONTLAR = ["source-sans-3-latin-400-normal.woff2", "lora-latin-600-normal.woff2", "aref-ruqaa-arabic-700-normal.woff2"]
 
@@ -656,6 +656,9 @@ ANASAYFA = f"""
 
 <section class="bolum sadaka koyu" id="sadaka">
   <div class="kapsayici sadaka-ic">
+    <div class="hizb" data-yildiz3d data-betik="js/yildiz.js?v={SURUM['js/yildiz.js']}" aria-hidden="true">
+      <img src="img/hizb-yildiz.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
+    </div>
     <div>
       <span class="ar-ust" lang="ar">صدقة جارية</span>
       <blockquote>

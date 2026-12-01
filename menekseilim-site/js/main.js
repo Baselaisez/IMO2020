@@ -49,6 +49,23 @@
     kok.classList.add("canli");
   }
 
+  // 3B altın yıldız: betiği yalnızca bu bölüme yaklaşınca yüklenir (js/yildiz.js)
+  var yildiz = document.querySelector("[data-yildiz3d]");
+  if (yildiz) {
+    var yildizYukle = function () {
+      var b = document.createElement("script");
+      b.src = yildiz.getAttribute("data-betik");
+      b.async = true;
+      document.body.appendChild(b);
+    };
+    if ("IntersectionObserver" in window) {
+      var yildizGozcu = new IntersectionObserver(function (g) {
+        if (g[0].isIntersecting) { yildizGozcu.disconnect(); yildizYukle(); }
+      }, { rootMargin: "400px 0px" });
+      yildizGozcu.observe(yildiz);
+    } else { yildizYukle(); }
+  }
+
   // ---------------------------------------------------------------- Mobil menü
   var menu = document.getElementById("ana-menu");
   var ac = document.querySelector(".menu-ac");

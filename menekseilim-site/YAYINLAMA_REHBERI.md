@@ -452,6 +452,16 @@ cPanel Dosya Yöneticisi → `public_html` → **Yükle** ile aynı adla üzerin
 yazın. Ya da Dosya Yöneticisi'nde dosyaya sağ tık → **Edit** ile doğrudan
 sunucuda düzenleyin.
 
+**Yeni video eklemek:** Telefondan çekilen videolar genelde 50–100 MB olur;
+siteye bu hâliyle konursa telefonlarda geç açılır. Sitedeki videolar
+5 MB civarındadır (540 piksel genişlik, H.264). Ham videoyu cPanel → Dosya
+Yöneticisi → `public_html` içinde geçici bir `ham` klasörüne yükleyin, adını
+Türkçe harfsiz ve boşluksuz yapın (ör. `yeni-video.mp4`). Sıkıştırıp kapak
+resmini hazırlayan kişi onu `https://menekseilim.com.tr/ham/yeni-video.mp4`
+adresinden indirir. Sıkıştırma örneği:
+`ffmpeg -i ham.mp4 -vf "scale=540:-2" -c:v libx264 -crf 28 -preset slow -c:a aac -b:a 64k -ac 1 -movflags +faststart video/yeni.mp4`.
+İş bitince `ham` klasörünü silin.
+
 ---
 
 ## B yolu – GitHub Pages ile ücretsiz yayın (cPanel'siz, hosting'siz)
