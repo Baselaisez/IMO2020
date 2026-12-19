@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hasta Kayıt</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#1a1d22; --muted:#5b6472; --line:#d7dee8; --blue:#2563eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171c; --fg:#e8eaed; --muted:#9aa4b2; --line:#2c323b; --blue:#7aa7ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width: 720px; margin:0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 30px; line-height:1.25; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 32px; }
+  h2 { font-size: 19px; margin: 32px 0 8px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  a { color: var(--blue); }
+  .card { border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:24px 0; }
+  footer { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Hasta Kayıt</h1>
+  <p class="sub">Tek bir muayenehane için hasta kayıt ve randevu uygulaması.</p>
+
+  <p>
+    Hasta Kayıt, bir psikiyatri muayenehanesinin hasta kayıtlarını, randevularını ve
+    ödemelerini tutmak için yazılmış özel bir uygulamadır. iPhone, Mac ve Android
+    (Samsung) sürümleri vardır. Herkese açık bir hizmet değildir; uygulama mağazalarında
+    satılmaz ve yalnızca kendi kullanıcısının cihazlarında çalışır.
+  </p>
+
+  <h2>Veriler nerede durur?</h2>
+  <ul>
+    <li>Bütün hasta kayıtları <strong>cihazın kendi içinde</strong>, yerel veritabanında tutulur.</li>
+    <li>Kayıtlar geliştiriciye ya da herhangi bir üçüncü tarafa <strong>gönderilmez</strong>.</li>
+    <li>Uygulamada reklam, analiz (analytics) ya da takip aracı <strong>yoktur</strong>.</li>
+  </ul>
+
+  <h2>Google Drive eşitlemesi</h2>
+  <p>
+    Kullanıcı isterse, kendi cihazları arasında eşitleme yapmak için kendi Google
+    hesabını bağlayabilir. Bu durumda uygulama Google Drive'da yalnızca
+    <strong>kendi gizli klasörünü</strong> (<code>drive.appdata</code>) kullanır:
+    Drive'daki diğer dosyalara, fotoğraflara veya e-postalara erişemez.
+    Eşitleme dosyası cihazdan çıkmadan önce şifrelenir; şifre çözme anahtarı
+    yalnızca kullanıcının kendi cihazlarında bulunur.
+  </p>
+
+  <div class="card">
+    <strong>Gizlilik politikası:</strong>
+    <a href="gizlilik.html">gizlilik.html</a>
+  </div>
+
+  <h2>İletişim</h2>
+  <p>Sorularınız için: <a href="mailto:salih6980@gmail.com">salih6980@gmail.com</a></p>
+
+  <footer>
+    Hasta Kayıt · Kaynak kodu:
+    <a href="https://github.com/Baselaisez/IMO2020">github.com/Baselaisez/IMO2020</a>
+  </footer>
+
+</div>
+</body>
+</html>

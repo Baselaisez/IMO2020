@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gizlilik Politikası — Hasta Kayıt</title>
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#1a1d22; --muted:#5b6472; --line:#d7dee8; --blue:#2563eb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171c; --fg:#e8eaed; --muted:#9aa4b2; --line:#2c323b; --blue:#7aa7ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width: 720px; margin:0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 28px; line-height:1.25; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 32px; font-size:14px; }
+  h2 { font-size: 19px; margin: 34px 0 8px; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  a { color: var(--blue); }
+  code { background:rgba(127,127,127,.15); padding:1px 5px; border-radius:4px; font-size:14px; }
+  footer { margin-top:44px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Gizlilik Politikası</h1>
+  <p class="sub">Hasta Kayıt uygulaması · Son güncelleme: 19 Aralık 2026</p>
+
+  <p>
+    Hasta Kayıt, tek bir muayenehanenin kendi hasta kayıtlarını tuttuğu özel bir
+    uygulamadır. Herkese açık bir hizmet değildir. Bu belge, uygulamanın hangi
+    verilere eriştiğini ve bu verilerin nerede durduğunu anlatır.
+  </p>
+
+  <h2>1. Hangi veriler işlenir?</h2>
+  <p>
+    Uygulamaya kullanıcının kendisi tarafından girilen hasta bilgileri: ad, doğum
+    tarihi, telefon, adres, tanı, randevu ve ödeme kayıtları, notlar ve eklenen
+    belgeler. Bu veriler tamamen kullanıcının kendi kaydettiği verilerdir.
+  </p>
+
+  <h2>2. Veriler nerede saklanır?</h2>
+  <ul>
+    <li>
+      Bütün kayıtlar <strong>kullanıcının kendi cihazında</strong> (telefon ve/veya
+      bilgisayar), yerel bir veritabanında saklanır.
+    </li>
+    <li>
+      Kayıtlar <strong>uygulamanın geliştiricisine gönderilmez</strong>. Geliştiricinin
+      bu verilere erişimi yoktur.
+    </li>
+    <li>
+      Veriler hiçbir üçüncü tarafa satılmaz, kiralanmaz veya aktarılmaz.
+    </li>
+    <li>
+      Uygulamada reklam ağı, analiz (analytics) aracı veya kullanıcı takibi
+      <strong>bulunmaz</strong>.
+    </li>
+  </ul>
+
+  <h2>3. Google hesabı ve Google Drive</h2>
+  <p>
+    Kullanıcı, kendi cihazları arasında eşitleme yapmak için isteğe bağlı olarak kendi
+    Google hesabını bağlayabilir. Bu özellik kapalıyken uygulama Google'a hiçbir şey
+    göndermez.
+  </p>
+  <p>Eşitleme açıldığında uygulama <strong>tek bir Google izni</strong> ister:</p>
+  <ul>
+    <li>
+      <code>https://www.googleapis.com/auth/drive.appdata</code> — uygulamanın
+      Google Drive içindeki <strong>kendi gizli klasörü</strong>.
+    </li>
+  </ul>
+  <p>Bu iznin anlamı:</p>
+  <ul>
+    <li>
+      Uygulama, kullanıcının Drive'ındaki <strong>diğer dosyalara, klasörlere,
+      fotoğraflara, e-postalara veya kişilere erişemez.</strong>
+    </li>
+    <li>
+      Yalnızca kendi oluşturduğu gizli klasörü okuyabilir ve yazabilir. Bu klasör
+      Drive dosya listesinde görünmez.
+    </li>
+    <li>
+      Eşitleme dosyası, cihazdan çıkmadan <strong>önce şifrelenir</strong>. Şifre çözme
+      anahtarı yalnızca kullanıcının kendi cihazlarında bulunur; Google'da ya da
+      geliştiricide bulunmaz. Dolayısıyla dosyanın içeriği Google tarafından da
+      geliştirici tarafından da okunamaz.
+    </li>
+  </ul>
+  <p>
+    Google hesabından alınan bilgi, yalnızca bu eşitleme için kullanılır. Başka hiçbir
+    amaçla kullanılmaz, saklanmaz veya paylaşılmaz. Uygulama, Google kullanıcı
+    verilerini yapay zekâ modeli eğitmek için kullanmaz.
+  </p>
+
+  <h2>4. Erişimi kaldırma</h2>
+  <p>
+    Kullanıcı, uygulamanın Google Drive erişimini istediği an kaldırabilir:
+  </p>
+  <ul>
+    <li>Uygulama içinden: <em>Ayarlar &amp; Yedekleme → Cihazlar Arası Eşitleme → Çıkış</em>.</li>
+    <li>
+      Google hesabından: <em>Google Hesabım → Güvenlik → Üçüncü taraf uygulamalar ve
+      hizmetler → Hasta Kayıt → Erişimi kaldır</em>.
+    </li>
+  </ul>
+  <p>
+    Erişim kaldırıldığında eşitleme durur. Drive'daki gizli klasörde kalan şifreli
+    dosya, kullanıcı tarafından Google Hesabı ayarlarından silinebilir.
+  </p>
+
+  <h2>5. Veri silme</h2>
+  <p>
+    Cihazdaki kayıtlar, uygulama kaldırıldığında cihazla birlikte silinir. Kullanıcı
+    ayrıca uygulama içinden tek tek kayıt silebilir ve yedek dosyalarını kendi
+    cihazından kaldırabilir.
+  </p>
+
+  <h2>6. Çocuklar</h2>
+  <p>
+    Uygulama genel kullanıma açık değildir ve çocuklara yönelik değildir. Yalnızca
+    muayenehane sahibi tarafından kullanılır.
+  </p>
+
+  <h2>7. Değişiklikler</h2>
+  <p>
+    Bu politika değişirse, bu sayfanın üstündeki "Son güncelleme" tarihi yenilenir.
+  </p>
+
+  <h2>8. İletişim</h2>
+  <p>
+    Bu politika veya uygulamanın veri işleyişi hakkında sorular için:
+    <a href="mailto:salih6980@gmail.com">salih6980@gmail.com</a>
+  </p>
+
+  <footer>
+    <a href="index.html">← Hasta Kayıt</a> ·
+    <a href="https://github.com/Baselaisez/IMO2020">Kaynak kodu</a>
+  </footer>
+
+</div>
+</body>
+</html>
