@@ -25,7 +25,7 @@
 // EKRANA YAZMAK. Sessiz başarısızlık yok — bir adım tutmazsa durur ve
 // nedenini söyler.
 import { execFileSync, execSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { electronAltYol, electronSaglam, electronZipAdi } from './guncelle-core.mjs';
@@ -104,14 +104,45 @@ if (saglam) {
   const zip = join(eKok, '_indirme.zip');
   yaz(`Indiriliyor: ${ad}`);
   try {
-    execSync(`curl -fL --progress-bar -o "${zip}" "${url}"`, { stdio: 'inherit' });
-    rmSync(join(eKok, 'dist'), { recursive: true, force: true });
-    mkdirSync(join(eKok, 'dist'), { recursive: true });
-    execSync(`unzip -q "${zip}" -d "${join(eKok, 'dist')}"`, { stdio: 'inherit' });
+    if (process.platform === 'win32') {
+      // WINDOWS'TA BU ADIM HIC CALISAMAZDI. `unzip` Windows'ta kurulu
+      // gelmez ve `printf` de yoktur; eski kod ikisine birden dayandigi
+      // icin onarim Windows'ta HER ZAMAN basarisiz olurdu — ustelik
+      // "Electron onarilamadi" diyerek, sebebini soylemeden.
+      //
+      // Burada disaridan hicbir araca dokunmuyoruz: indirmeyi Node'un kendi
+      // fetch'i, acmayi ise zaten bagimlilik olan fflate yapiyor.
+      const yanit = await fetch(url);
+      if (!yanit.ok) throw new Error(`indirme basarisiz: HTTP ${yanit.status}`);
+      const { unzipSync } = await import('fflate');
+      const dosyalar = unzipSync(new Uint8Array(await yanit.arrayBuffer()));
+      rmSync(join(eKok, 'dist'), { recursive: true, force: true });
+      mkdirSync(join(eKok, 'dist'), { recursive: true });
+      for (const [icAd, icerik] of Object.entries(dosyalar)) {
+        if (icAd.endsWith('/')) continue; // klasor girdisi: icerigi yok
+        const hedef = join(eKok, 'dist', icAd);
+        mkdirSync(dirname(hedef), { recursive: true });
+        writeFileSync(hedef, icerik);
+      }
+    } else {
+      // macOS/Linux yolu DEGISMEDI, bilincli olarak. fflate dosya KIPINI
+      // tasimaz; burada unzip yerine onu kullansaydik Electron'un ikilisi
+      // calistirilabilir olmaz ve uygulama hic acilmazdi. Windows'ta boyle
+      // bir kip olmadigi icin orada fflate guvenli.
+      // execFileSync, execSync DEGIL: kabuga hic inilmiyor. Yol icinde bosluk
+      // ya da tirnak olsa bile (depo bir kez "... 9sq20o 2/" klasorunde
+      // calisti) komut bozulmaz.
+      execFileSync('curl', ['-fL', '--progress-bar', '-o', zip, url], { stdio: 'inherit' });
+      rmSync(join(eKok, 'dist'), { recursive: true, force: true });
+      mkdirSync(join(eKok, 'dist'), { recursive: true });
+      execFileSync('unzip', ['-q', zip, '-d', join(eKok, 'dist')], { stdio: 'inherit' });
+      rmSync(zip, { force: true });
+    }
     // path.txt SATIR SONU OLMADAN yazilir: Electron icerigi dogrudan yol
-    // birlestirmede kullaniyor, sondaki \n yolu bozar.
-    execSync(`printf '%s' '${altYol}' > "${pathTxtYolu}"`, { stdio: 'inherit' });
-    rmSync(zip, { force: true });
+    // birlestirmede kullaniyor, sondaki \n yolu bozar. Eskiden bunu `printf`
+    // yapiyordu; o komut Windows'ta yok, ustelik kabuk tirnaklamasina acikti.
+    // writeFileSync iki platformda da aynisini yapar ve kabuga hic inmez.
+    writeFileSync(pathTxtYolu, altYol);
     yaz('Electron onarildi');
   } catch (e) {
     yaz('HATA: Electron onarilamadi — ' + (e.message || e));

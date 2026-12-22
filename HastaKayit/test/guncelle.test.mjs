@@ -63,7 +63,16 @@ test('guncelle.mjs: git pull BASARISIZ olursa DURUR', () => {
 
 test('guncelle.mjs: path.txt satir sonu OLMADAN yazilir', () => {
   const src = readFileSync(join(ROOT, 'scripts/guncelle.mjs'), 'utf8');
-  assert.match(src, /printf '%s'/, "path.txt printf '%s' ile (satir sonsuz) yazilmali");
+  // Bu test eskiden `printf '%s'` ariyordu — yani KORUDUGU sey (satir sonu
+  // olmamasi) yerine YONTEMI sabitliyordu. printf Windows'ta yok; yontem
+  // writeFileSync'e gecince test kirildi, ama korudugu ozellik hic
+  // bozulmamisti. Gercek bir hatayi degil testin fazla katiligini gosterdigi
+  // icin daraltildi (ayni karar 5.15.0'da "telefon sorguda" testi icin de
+  // verilmisti). Artik yontem degil OZELLIK sinaniyor.
+  assert.match(src, /writeFileSync\(pathTxtYolu, altYol\)/,
+    'path.txt\'ye yolun KENDISI yazilmali, sonuna hicbir sey eklenmeden');
+  assert.doesNotMatch(src, /writeFileSync\(pathTxtYolu,[^)]*\\n/,
+    'sona \\n eklenirse Electron yolu bozulur');
   assert.doesNotMatch(src, /echo ['"]?\$\{altYol\}/, 'echo sona \\n ekler, yolu bozar');
 });
 

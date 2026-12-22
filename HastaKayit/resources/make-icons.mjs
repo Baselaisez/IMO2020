@@ -87,6 +87,40 @@ function icns(entries) {
   return Buffer.concat([header, body]);
 }
 
+/**
+ * .ico kabı: [6 bayt başlık][16 bayt dizin girdisi x N][PNG verileri].
+ *
+ * Windows Vista'dan beri ICO içinde PNG kabul ediyor, yani her boyutu ayrıca
+ * BMP'ye çevirmeye gerek yok. Kabı burada yazıyoruz çünkü hazır bir
+ * dönüştürücü eklemek yalnızca bu tek dosya için yeni bir bağımlılık demek
+ * olurdu — .icns için de aynı karar verilmişti (bkz. yukarıdaki icns()).
+ *
+ * TEK İNCELİK: 256 piksel, dizin girdisinde 0 olarak yazılır. Genişlik ve
+ * yükseklik birer BAYT ve 256 bir bayta sığmaz; 0, "256" anlamına gelir.
+ * 256'yı olduğu gibi yazmaya kalkmak sessizce 0x00 taşmasına yol açardı.
+ */
+function ico(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);              // ayrılmış, hep 0
+  header.writeUInt16LE(1, 2);              // tür: 1 = simge (2 = imleç)
+  header.writeUInt16LE(images.length, 4);
+  let offset = 6 + images.length * 16;
+  const entries = images.map(({ size, data }) => {
+    const e = Buffer.alloc(16);
+    e.writeUInt8(size >= 256 ? 0 : size, 0);  // genişlik (0 = 256)
+    e.writeUInt8(size >= 256 ? 0 : size, 1);  // yükseklik (0 = 256)
+    e.writeUInt8(0, 2);                       // palet rengi yok
+    e.writeUInt8(0, 3);                       // ayrılmış
+    e.writeUInt16LE(1, 4);                    // renk düzlemi
+    e.writeUInt16LE(32, 6);                   // bit/piksel (RGBA)
+    e.writeUInt32LE(data.length, 8);
+    e.writeUInt32LE(offset, 12);
+    offset += data.length;
+    return e;
+  });
+  return Buffer.concat([header, ...entries, ...images.map((i) => i.data)]);
+}
+
 // fileURLToPath ŞART: `new URL(import.meta.url).pathname` yolu YÜZDE KODLU
 // bırakır. Klasör adında boşluk varsa ("... 9sq20o 2/") yol içinde %20 kalır,
 // hiçbir dosya bulunamaz ve betik "node_modules eksik" gibi YANLIŞ teşhis koyar.
@@ -126,6 +160,32 @@ await writeFile(path.join(root, 'resources/icon.icns'), icns([
   ['ic13', await png(macSvg, 256)],
   ['ic14', await png(macSvg, 512)],
 ]));
+
+// --- Windows --------------------------------------------------------------
+// Windows simgeye MASKE UYGULAMAZ. macOS çizimi, Apple'ın ölçüsüne uyduğu için
+// tuvalin ortasındaki %81'lik yuvarlak kareye sığdırılmış ve çevresi saydam.
+// O dosya Windows'ta olduğu gibi kullanılsaydı görev çubuğunda komşularından
+// KÜÇÜK görünürdü — yukarıda macOS için anlatılan sorunun tam aynadaki hâli.
+//
+// Yeni bir çizim eklemiyoruz: macOS çizimindeki yuvarlak kareyi (96,96 -
+// 928,928) KIRPIP tuvali doldurmasını sağlıyoruz. Köşe yuvarlaklığı korunur,
+// saydam kenar boşluğu kalmaz, ve simge tek kaynaktan üretilmeye devam eder.
+//
+// Boyutlar: 16/24/32/48 görev çubuğu ve Explorer listelerinde, 256 ise büyük
+// simge görünümünde ve kurulum sihirbazında kullanılır. Eksik bir boyutu
+// Windows en yakınından ÖLÇEKLER ve sonuç bulanık çıkar.
+const WIN_SIZES = [16, 24, 32, 48, 64, 128, 256];
+const winSquare = await sharp(Buffer.from(macSvg))
+  .resize(1024, 1024)
+  .extract({ left: 96, top: 96, width: 832, height: 832 })
+  .png()
+  .toBuffer();
+await writeFile(path.join(root, 'resources/icon.ico'), ico(await Promise.all(
+  WIN_SIZES.map(async (size) => ({
+    size,
+    data: await sharp(winSquare).resize(size, size).png({ compressionLevel: 9 }).toBuffer(),
+  })),
+)));
 
 // --- Android (Samsung) ----------------------------------------------------
 // Capacitor hazır projeye KENDİ genel simgesini koyuyor; uygulamanın kendi
@@ -167,4 +227,4 @@ if (existsSync(ANDROID_RES)) {
   console.log('Android simgeleri üretildi: 5 yoğunluk x 3 dosya + arka plan rengi');
 }
 
-console.log('Simgeler üretildi: ios AppIcon + Splash, resources/icon.png, resources/icon.icns');
+console.log('Simgeler üretildi: ios AppIcon + Splash, resources/icon.png, resources/icon.icns, resources/icon.ico');

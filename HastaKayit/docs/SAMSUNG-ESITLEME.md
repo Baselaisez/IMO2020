@@ -35,6 +35,23 @@ Mac her eşitleme turunda **iki hedefe birden** yazar. Yani:
 **Mac'in açık olması gerekir.** Mac kapalıyken Samsung ile iPhone birbirini
 göremez; Mac açıldığında birikmiş kayıtlar iki yöne de akar.
 
+### iPhone yoksa köprüye de gerek yok
+
+Yukarıdaki köprü, denklemde **iPhone olduğu için** var: iPhone Syncthing'i
+kullanamıyor, Samsung da iCloud'u, ve ikisine birden erişebilen tek cihaz Mac.
+
+Elinizde yalnızca **Samsung + Windows** (ya da Samsung + Mac) varsa iPhone
+yoktur, dolayısıyla köprü de gereksizdir. Syncthing iki cihazı **doğrudan**
+bağlar:
+
+```
+  Samsung  ⇄  Syncthing  ⇄  Windows
+```
+
+Telefon evde, bilgisayar muayenehanede olsa bile çalışır. Bu kurulumda
+**3., 4., 5. ve 6. adımları** uygulayın, **7. adımı atlayın** (o adım Mac'e
+özgüdür) ve Windows tarafı için [WINDOWS.md](WINDOWS.md) belgesine bakın.
+
 ## 1. Adım — ÖNCE YEDEK ALIN (bu adımı atlamayın)
 
 > **Telefonda zaten eski bir Hasta Kayıt (v5.9) kuruluysa bu adım zorunludur.**
